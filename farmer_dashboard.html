@@ -61,13 +61,6 @@
             color: var(--agri-green);
         }
 
-        nav a {
-            margin-left: 1rem;
-            text-decoration: none;
-            color: var(--text);
-            font-weight: 500;
-        }
-
         .btn {
             padding: 0.8rem 1.5rem;
             border-radius: 8px;
@@ -78,6 +71,9 @@
             border: none;
             cursor: pointer;
             display: inline-block;
+            display: flex; /* For centering loading spinner */
+            align-items: center;
+            justify-content: center;
         }
 
         .btn.farmer {
@@ -93,21 +89,35 @@
         .auth-section {
             flex: 1;
             display: flex;
-            align-items: center;
+            align-items: flex-start; /* Aligned to the top */
             justify-content: center;
             padding: 3rem 1rem;
         }
 
-        .dashboard-container {
-            background: white;
+        .dashboard-grid {
+            display: grid;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1280px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1.5fr 2fr; /* Registration smaller, list larger */
+            }
+        }
+
+        .panel-container {
+            background: linear-gradient(145deg, #ffffff, var(--cream)); /* Subtle gradient */
             padding: 2rem;
             border-radius: 12px;
             box-shadow: 0 8px 20px var(--shadow);
             width: 100%;
-            max-width: 450px;
+            border: 1px solid #e0e0e0;
         }
 
-        .dashboard-container h3 {
+        .panel-container h3 {
             text-align: center;
             color: var(--agri-green);
             margin-bottom: 1.5rem;
@@ -115,6 +125,14 @@
             font-weight: 700;
             border-bottom: 2px solid var(--light-green);
             padding-bottom: 0.5rem;
+        }
+
+        /* Form Specifics */
+        .form-group-card {
+            border: 1px solid var(--light-green);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
         }
 
         .farmer-form {
@@ -141,10 +159,9 @@
             transition: 0.3s;
         }
         
-        /* Specific styling for file input */
         .farmer-form input[type="file"] {
-             padding: 0.6rem;
-             font-size: 0.9rem;
+            padding: 0.6rem;
+            font-size: 0.9rem;
         }
 
 
@@ -158,6 +175,32 @@
             margin-top: 1rem;
         }
         
+        /* Farmer List Scrollable Area */
+        #allFarmersList {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 70vh; /* Reduced height to make space for search bar */
+            overflow-y: auto;
+            padding-right: 10px; /* Space for scrollbar */
+        }
+        
+        /* Spinner CSS */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         /* Footer */
         .footer {
             text-align: center;
@@ -184,65 +227,110 @@
         </div>
     </header>
 
-    <!-- Main Content: Registration Section -->
+    <!-- Main Content: Registration and Farmer List -->
     <section class="auth-section">
-        <div class="dashboard-container">
-            <h3>👨‍🌾 Farmer Registration / Profile</h3>
-            <p class="text-center text-sm mb-4 text-gray-600">Register or update your profile to access market data and advisories.</p>
+        <div class="dashboard-grid">
             
-            <form id="farmerForm" class="farmer-form">
+            <!-- LEFT PANEL: Registration / Profile Update -->
+            <div class="registration-panel panel-container">
+                <h3>👨‍🌾 Farmer Profile & Registration</h3>
+                <p class="text-center text-sm mb-4 text-gray-600">Secure your identity and market access. Required for listing inventory.</p>
                 
-                <div>
-                    <label for="name">Full Name:</label>
-                    <input type="text" id="name" placeholder="Enter your name" required />
-                </div>
+                <form id="farmerForm" class="farmer-form">
+                    
+                    <p id="saveMessage" class="text-center text-sm mt-3 hidden bg-green-100 p-2 rounded-lg"></p>
+                    
+                    <!-- Profile Picture Preview -->
+                    <div class="flex flex-col items-center mb-4">
+                        <img id="profilePreview" src="https://placehold.co/100x100/f0f0f0/2e8b57?text=Profile" 
+                             alt="Profile Preview" class="w-24 h-24 rounded-full object-cover border-4 border-agri-green/50 shadow-md">
+                    </div>
+
+                    <!-- Group 1: Identity -->
+                    <div class="form-group-card">
+                        <p class="font-bold text-sm text-agri-green mb-2 border-b border-light-green pb-1">Identity</p>
+                        <div>
+                            <label for="name">Full Name:</label>
+                            <input type="text" id="name" placeholder="Enter your name" required />
+                        </div>
+                        <div>
+                            <label for="mobile">Mobile Number:</label>
+                            <input type="tel" id="mobile" placeholder="Enter your phone number" required />
+                        </div>
+                    </div>
+                    
+                    <!-- Group 2: Cultivation Details -->
+                    <div class="form-group-card">
+                        <p class="font-bold text-sm text-agri-green mb-2 border-b border-light-green pb-1">Cultivation Details</p>
+                        <div>
+                            <label for="location">Location (Mandal/Village):</label>
+                            <input list="locations" id="location" placeholder="Select your location" required />
+                            <datalist id="locations">
+                                <option value="Bheemunipatnam"></option>
+                                <option value="Ramakrishnapuram"></option>
+                                <option value="Anandapuram"></option>
+                                <option value="Gajuwaka"></option>
+                                <option value="Duvvada"></option>
+                                <option value="Pendurthi"></option>
+                                <option value="Malkapuram"></option>
+                                <option value="Yerpedu"></option>
+                                <option value="Vizianagaram"></option>
+                            </datalist>
+                        </div>
+                        
+                        <div>
+                            <label for="crop">Primary Crop:</label>
+                            <select id="crop" required>
+                                <option value="" disabled selected>Select Current Crop</option>
+                                <option value="Paddy">Paddy (Rice)</option>
+                                <option value="Maize">Maize (Corn)</option>
+                                <option value="Groundnut">Groundnut (Peanut)</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Chili">Chili Peppers</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Optional Files -->
+                    <div class="form-group-card">
+                        <p class="font-bold text-sm text-agri-green mb-2 border-b border-light-green pb-1">Optional Files</p>
+                         <div>
+                            <label for="photo">Profile Photo (Optional):</label>
+                            <input type="file" id="photo" accept="image/*" />
+                        </div>
+                    </div>
+
+
+                    <button type="submit" class="btn farmer" id="registerButton">
+                        <span id="buttonText">💾 Register & Save Profile</span>
+                        <div id="loadingSpinner" class="spinner hidden"></div>
+                    </button>
+                    <p id="uploadProgress" class="text-center text-xs text-gray-500 hidden"></p>
+                </form>
+            </div>
+            
+            <!-- RIGHT PANEL: Live Registered Farmer List -->
+            <div class="farmer-list-panel panel-container">
+                <h3 class="flex justify-center items-center">
+                    <span class="mr-2">🌱</span>Registered AgriLink Farmers
+                    <span class="ml-2">🌱</span>
+                </h3>
+                <p class="text-center text-sm text-gray-600 mb-4">See who is joining the movement and their primary cultivation data.</p>
                 
-                <div>
-                    <label for="location">Location (Mandal/Village):</label>
-                    <input list="locations" id="location" placeholder="Select your location" required />
-                    <datalist id="locations">
-                        <option value="Bheemunipatnam"></option>
-                        <option value="Ramakrishnapuram"></option>
-                        <option value="Anandapuram"></option>
-                        <option value="Gajuwaka"></option>
-                        <option value="Duvvada"></option>
-                        <option value="Pendurthi"></option>
-                        <option value="Malkapuram"></option>
-                        <option value="Yerpedu"></option>
-                        <option value="Vizianagaram"></option>
-                    </datalist>
-                </div>
-                
-                <div>
-                    <label for="crop">Primary Crop:</label>
-                    <select id="crop" required>
-                        <option value="" disabled selected>Select Current Crop</option>
-                        <option value="Paddy">Paddy (Rice)</option>
-                        <option value="Maize">Maize (Corn)</option>
-                        <option value="Groundnut">Groundnut (Peanut)</option>
-                        <option value="Cotton">Cotton</option>
-                        <option value="Chili">Chili Peppers</option>
-                    </select>
-                </div>
-                
-                <div>
-                    <label for="mobile">Mobile Number:</label>
-                    <input type="tel" id="mobile" placeholder="Enter your phone number" required />
+                <!-- Search Bar -->
+                <div class="mb-4">
+                    <input type="text" id="farmerSearch" placeholder="Filter by name, location, or crop..." 
+                           class="w-full p-2 border border-gray-300 rounded-lg focus:border-agri-green focus:ring-agri-green" 
+                           oninput="filterFarmers()">
                 </div>
 
-                <!-- Photo Upload Field -->
-                <div>
-                    <label for="photo">Profile Photo (Optional):</label>
-                    <input type="file" id="photo" accept="image/*" />
+                <div id="allFarmersListContainer">
+                    <div id="allFarmersList">
+                        <!-- Dynamic farmer cards will be loaded here -->
+                        <p class="text-center text-gray-500 mt-4">Loading farmer list...</p>
+                    </div>
                 </div>
-
-
-                <button type="submit" class="btn farmer" id="registerButton">
-                    💾 Register & Save Profile
-                </button>
-                <p id="saveMessage" class="text-center text-sm mt-3 hidden"></p>
-                <p id="uploadProgress" class="text-center text-xs text-gray-500 hidden"></p>
-            </form>
+            </div>
         </div>
     </section>
 
@@ -254,9 +342,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js"; // NEW Storage Import
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
         
         // --- Global Variables (Provided by Canvas Environment) ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -264,7 +352,40 @@
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
         let db, auth, storage, userId;
+        let ALL_FARMERS_DATA = []; // Stores the full, unfiltered list of farmers
         
+        // --- Utility Function for Messaging ---
+        function updateMessage(element, text, isSuccess) {
+            element.textContent = text;
+            element.classList.remove('hidden', 'text-white', 'bg-red-500', 'bg-red-100', 'bg-agri-green');
+            element.classList.add('p-2', 'rounded-lg');
+
+            if (isSuccess) {
+                element.classList.add('text-white', 'bg-agri-green');
+            } else {
+                element.classList.add('text-red-500', 'bg-red-100');
+            }
+            
+            // Automatically hide after 5 seconds
+            setTimeout(() => { element.classList.add('hidden'); }, 5000);
+        }
+
+        // --- Utility Function for Button State ---
+        function setButtonState(processing, text) {
+            const buttonText = document.getElementById('buttonText');
+            const spinner = document.getElementById('loadingSpinner');
+            const registerButton = document.getElementById('registerButton');
+            
+            registerButton.disabled = processing;
+            buttonText.textContent = text;
+            
+            if (processing) {
+                spinner.classList.remove('hidden');
+            } else {
+                spinner.classList.add('hidden');
+            }
+        }
+
         // --- Initialization and Authentication ---
         async function initializeFirebase() {
             try {
@@ -276,7 +397,7 @@
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
-                storage = getStorage(app); // Initialize Storage
+                storage = getStorage(app); 
                 
                 setLogLevel('debug');
                 await setPersistence(auth, browserSessionPersistence);
@@ -304,7 +425,7 @@
             }
         }
 
-        // --- NEW: Image Upload Function ---
+        // --- Image Upload Function (Saves to Storage) ---
         async function uploadFile(file) {
             if (!storage || !userId) return null;
 
@@ -323,7 +444,6 @@
                     (error) => {
                         // Handle unsuccessful uploads
                         console.error("Image upload failed:", error);
-                        progressElement.textContent = 'Upload failed.';
                         reject(null);
                     }, 
                     async () => {
@@ -337,24 +457,42 @@
         }
 
 
-        // --- Data Saving Function ---
+        // --- Data Saving Function (Writes to PRIVATE and PUBLIC paths) ---
         async function saveFarmerDetails(details) {
             if (!db || !userId) {
                 console.error("Database not ready or user not authenticated.");
                 return false;
             }
-
-            // Private path: /artifacts/{appId}/users/{userId}/farmer_profile/{details}
-            const docRef = doc(db, 
+            
+            // Path 1 (PRIVATE): For the farmer's personal access/inventory management
+            const privateDocRef = doc(db, 
                 artifacts/${appId}/users/${userId}/farmer_profile, 
                 'details'
             );
 
+            // Path 2 (PUBLIC): For displaying in the global farmer list (the new feature)
+            const publicDocRef = doc(db, 
+                artifacts/${appId}/public/data/farmer_profiles, 
+                userId // Use userId as the document ID
+            );
+
             try {
-                await setDoc(docRef, {
-                    ...details,
-                    lastUpdated: new Date().toISOString()
-                }, { merge: true });
+                // Public data structure for display
+                const publicDetails = {
+                    id: userId,
+                    name: details.name,
+                    location: details.location,
+                    crop: details.crop,
+                    // Only include photoURL if it exists in the details object
+                    photoURL: details.photoURL || null, 
+                    joined: new Date().toISOString()
+                };
+
+                // 1. Save to Private Path
+                await setDoc(privateDocRef, details, { merge: true });
+
+                // 2. Save to Public Path
+                await setDoc(publicDocRef, publicDetails, { merge: true });
 
                 return true;
 
@@ -364,79 +502,191 @@
             }
         }
 
+        // --- Load Existing Profile Data (Reads from PRIVATE Path) ---
+        async function loadFarmerProfile() {
+            if (!db || !userId) return;
+
+            // Path 1 (PRIVATE): The path where the farmer's personal profile is stored
+            const privateDocRef = doc(db, 
+                artifacts/${appId}/users/${userId}/farmer_profile, 
+                'details'
+            );
+            const messageElement = document.getElementById('saveMessage');
+            const profilePreview = document.getElementById('profilePreview');
+
+            try {
+                const docSnap = await getDoc(privateDocRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    console.log("Existing profile data found:", data);
+
+                    // Populate the form fields with the retrieved data
+                    document.getElementById('name').value = data.name || '';
+                    document.getElementById('location').value = data.location || '';
+                    document.getElementById('mobile').value = data.mobile || '';
+                    document.getElementById('crop').value = data.crop || '';
+
+                    // Display profile picture if URL exists
+                    if (data.photoURL) {
+                        profilePreview.src = data.photoURL;
+                    }
+                    
+                    // Display welcome back message using the utility
+                    updateMessage(messageElement, Welcome back, ${data.name}! Your profile data is loaded., true);
+                } else {
+                    console.log("No existing profile found for this user.");
+                }
+            } catch (error) {
+                console.error("Error loading profile:", error);
+                updateMessage(messageElement, 'Error loading existing profile data.', false);
+            }
+        }
+
+
+        // --- Render Function (Used by loadAllFarmers AND filterFarmers) ---
+        function renderFarmerList(farmers) {
+            const listContainer = document.getElementById('allFarmersList');
+            if (farmers.length === 0) {
+                 listContainer.innerHTML = '<p class="text-center text-gray-500 mt-4">No matching farmers found.</p>';
+                 return;
+            }
+
+            let htmlContent = '';
+            farmers.forEach(farmer => {
+                // Fallback image using placehold.co
+                const photoSrc = farmer.photoURL || 'https://placehold.co/100x100/2e8b57/ffffff?text=F'; 
+                
+                htmlContent += `
+                    <div class="farmer-card p-3 bg-white shadow-sm rounded-lg flex items-center space-x-4 border border-gray-200 hover:shadow-md transition duration-200">
+                        <img src="${photoSrc}" alt="${farmer.name}" class="w-16 h-16 rounded-full object-cover border-2 border-agri-green/50" onerror="this.onerror=null;this.src='https://placehold.co/100x100/2e8b57/ffffff?text=F';">
+                        <div class="flex-grow">
+                            <h5 class="text-lg font-bold text-agri-green">${farmer.name}</h5>
+                            <p class="text-sm text-gray-600">📍 ${farmer.location} &bull; Crop: ${farmer.crop}</p>
+                        </div>
+                        <span class="text-xs font-semibold text-white bg-agri-green/80 px-2 py-1 rounded-full whitespace-nowrap">ID: ${farmer.id.substring(0, 4)}...</span>
+                    </div>
+                `;
+            });
+            listContainer.innerHTML = htmlContent;
+        }
+
+        // --- Filter Function (Global scope for oninput) ---
+        function filterFarmers() {
+            const query = document.getElementById('farmerSearch').value.toLowerCase();
+            
+            if (query.length < 2 && query !== "") return; // Only filter on 2+ characters or clear
+
+            const filtered = ALL_FARMERS_DATA.filter(farmer => {
+                return farmer.name.toLowerCase().includes(query) ||
+                       farmer.location.toLowerCase().includes(query) ||
+                       farmer.crop.toLowerCase().includes(query);
+            });
+            
+            renderFarmerList(filtered);
+        }
+        window.filterFarmers = filterFarmers; // Make it globally accessible
+
+        // --- Load All Farmers Function (Fetches from Public Path) ---
+        function loadAllFarmers() {
+            if (!db) return;
+
+            // Public path to read all registered farmers
+            const farmersCollection = collection(db, artifacts/${appId}/public/data/farmer_profiles);
+            const listContainer = document.getElementById('allFarmersList');
+
+            // Listen for real-time updates to the public farmer list
+            onSnapshot(farmersCollection, (snapshot) => {
+                ALL_FARMERS_DATA = []; // Clear previous data
+                if (snapshot.empty) {
+                    listContainer.innerHTML = '<p class="text-center text-gray-500 mt-4">No other registered farmers yet. Be the first!</p>';
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    ALL_FARMERS_DATA.push(doc.data());
+                });
+                
+                // Render the full list initially (or filtered if search bar is active)
+                filterFarmers(); 
+            }, (error) => {
+                console.error("Error fetching all farmers:", error);
+                listContainer.innerHTML = '<p class="text-red-500 mt-4">Failed to load farmer list.</p>';
+            });
+        }
+
+
         // --- Main Logic on Window Load ---
         window.onload = async function() {
             document.getElementById("year").textContent = new Date().getFullYear();
             
             await initializeFirebase();
             
+            // --- Load the current farmer's saved data into the form ---
+            await loadFarmerProfile();
+
+            // Start the real-time listener for all farmers
+            loadAllFarmers();
+
             // Handle form submission
             document.getElementById('farmerForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
                 
                 const registerButton = document.getElementById('registerButton');
-                registerButton.textContent = "Processing...";
-                registerButton.disabled = true;
+                const messageElement = document.getElementById('saveMessage');
+                
+                // Set button state to processing
+                setButtonState(true, "Processing...");
 
                 const name = document.getElementById('name').value;
                 const location = document.getElementById('location').value;
                 const mobile = document.getElementById('mobile').value;
                 const crop = document.getElementById('crop').value;
-                const photoInput = document.getElementById('photo'); // Get the file input
+                const photoInput = document.getElementById('photo');
                 
-                const messageElement = document.getElementById('saveMessage');
-
                 const details = { name, location, mobile, crop };
 
+                // --- Validation Check ---
                 if (!name || !location || !mobile || !crop) {
-                    messageElement.textContent = 'Please fill out all required fields to register.';
-                    messageElement.classList.remove('hidden', 'text-white', 'bg-green-600');
-                    messageElement.classList.add('text-red-500', 'p-2', 'bg-red-100', 'rounded-lg');
-                    registerButton.textContent = "💾 Register & Save Profile";
-                    registerButton.disabled = false;
-                    setTimeout(() => { messageElement.classList.add('hidden'); }, 5000);
+                    updateMessage(messageElement, 'Please fill out all required fields to register.', false);
+                    setButtonState(false, "💾 Register & Save Profile");
                     return;
                 }
 
                 let photoURL = null;
                 const file = photoInput.files[0];
 
-                // 1. Handle File Upload (If present)
+                // --- 1. Handle File Upload (If present) ---
                 if (file) {
-                    registerButton.textContent = "Uploading Photo...";
+                    setButtonState(true, "Uploading Photo...");
                     photoURL = await uploadFile(file);
+                    
                     if (!photoURL) {
-                         // If photo upload fails, stop and notify
-                        messageElement.textContent = 'Registration failed: Photo upload error.';
-                        messageElement.classList.remove('hidden', 'text-white', 'bg-green-600');
-                        messageElement.classList.add('text-red-500', 'p-2', 'bg-red-100', 'rounded-lg');
-                        registerButton.textContent = "💾 Register & Save Profile";
-                        registerButton.disabled = false;
+                        // If upload fails, notify user and stop.
+                        updateMessage(messageElement, 'Registration failed: Photo upload error.', false);
+                        setButtonState(false, "💾 Register & Save Profile");
                         document.getElementById('uploadProgress').classList.add('hidden');
-                        setTimeout(() => { messageElement.classList.add('hidden'); }, 5000);
                         return;
                     }
                     details.photoURL = photoURL;
                 }
 
-                // 2. Save Details (Including photo URL if uploaded)
-                registerButton.textContent = "Saving Profile...";
+                // --- 2. Save Details (Saves to PRIVATE and PUBLIC paths) ---
+                setButtonState(true, "Saving Profile...");
                 const success = await saveFarmerDetails(details);
 
                 if (success) {
-                    messageElement.textContent = Registration successful! Welcome, ${name}. Your data is saved.;
-                    messageElement.classList.remove('hidden', 'text-red-500', 'bg-red-100');
-                    messageElement.classList.add('text-white', 'p-2', 'bg-green-600', 'rounded-lg');
+                    updateMessage(messageElement, Update successful! Welcome, ${name}. Your profile is public., true);
+                    // Update the profile picture preview immediately upon successful save
+                    if (details.photoURL) {
+                       document.getElementById('profilePreview').src = details.photoURL;
+                    }
                 } else {
-                    messageElement.textContent = 'Error saving data. Please try again.';
-                    messageElement.classList.remove('hidden', 'text-white', 'bg-green-600');
-                    messageElement.classList.add('text-red-500', 'p-2', 'bg-red-100', 'rounded-lg');
+                    updateMessage(messageElement, 'Error saving data. Please try again.', false);
                 }
 
-                registerButton.textContent = "💾 Register & Save Profile";
-                registerButton.disabled = false;
-                
-                setTimeout(() => { messageElement.classList.add('hidden'); }, 5000);
+                // Final cleanup
+                setButtonState(false, "💾 Register & Save Profile");
             });
         }
     </script>
